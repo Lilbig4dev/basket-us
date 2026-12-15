@@ -1,0 +1,6 @@
+{
+  "name": "basket.us.com — Basketball tips and gear advice",
+  "description": "Practical basketball tips, gear advice, and court basics. Find shooting drills, ball-handling practice, defensive footwork, and pickup-game etiquette.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

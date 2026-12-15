@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <script src="/notification-policy.js"></script>
+    <script>
+      try { if (localStorage.getItem('kiwi-games-only') === '1') document.documentElement.classList.add('kiwi-games-only'); } catch (_) {}
+    </script>
+    <style>
+    </style>
+    <script src="/homepage-performance.js?v=1"></script>
+    <script src="/goback-command.js" defer></script>
+    <link rel="stylesheet" href="/homepage-sort.css?v=20261029-1">
+    <script src="/homepage-sort-position.js?v=7" defer></script>
+    <script src="/kiwi-shell.js?v=1" defer></script>
+    <script src="/ad-visibility.js?v=20261007-2"></script>
+    <script src="/site-health-sample.js?v=20261004-1" defer></script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-16934078239"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'AW-16934078239');
+</script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
+    <meta http-equiv="Cache-Control" content="no-cache" />
+    <title>kіwі</title>
+    <script src="/tab-visibility.js?v=20261115-4" defer></script>
+    <meta name="description" content="kiwi — free unblоckеd gаmеs" />
+    <link rel="shortcut icon" href="/images/kiwi-logo.png" />
+    <link rel="apple-touch-icon" href="/images/kiwi-logo.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/homepage-theme.css?v=20260930-12">
+    <link rel="stylesheet" href="/homepage-loader.css?v=20261006-4">
+    <script src="/homepage-loader.js?v=20261130-1"></script>
+    <script src="/homepage-theme.js?v=20260930-3"></script>
+    <link rel="stylesheet" href="/backup-links.css?v=20261006-6">
+    <script src="/homepage-scroll-reset.js?v=20261122-2"></script>
+    <script src="/backup-links-data.js?v=20261005-12"></script>
+    <script src="/backup-links-metrics.js?v=20261005-1"></script>
+    <script src="/backup-links.js?v=20261006-10"></script>
+    <script>
+      (function () {
+          var newPath = window.location.pathname;
+          var params = new URLSearchParams(window.location.search);
+          if (/\/(index|kiwi)(\.html)?$/.test(newPath)) {
+            newPath = newPath.replace(/\/(index|kiwi)(\.html)?$/, '/');
+          }
+          if (params.has('from-intro')) {
+            params.delete('from-intro');
+          }
+          var newSearch = params.toString();
+          if (newPath !== window.location.pathname || newSearch !== window.location.search.slice(1)) {
+            window.history.replaceState(null, '', newPath + (newSearch ? '?' + newSearch : '') + window.location.hash);
+        }
+      })();
+      (function () {
+        var overlay, iframe;
+        function ensure() {
+          if (overlay) return;
+          overlay = document.createElement('div');
+          overlay.id = 'kiwi-game-overlay';
+          overlay.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:#000;display:none';
+          iframe = document.createElement('iframe');
+          iframe.id = 'kiwi-game-frame';
+          iframe.style.cssText = 'width:100%;height:100%;border:0;display:block;background:#000';
+          iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-pointer-lock allow-forms allow-popups allow-popups-to-escape-sandbox');
+          iframe.setAttribute('allow', 'fullscreen; autoplay; clipboard-read; clipboard-write; gamepad');
+          iframe.setAttribute('allowfullscreen', '');
+          iframe.addEventListener('load', function () {
+            try {
+              var p = iframe.contentWindow.location.pathname;
+              if (p === '/' || p === '/index.html') {
+                window.kiwiClose();
+              }
+            } catch (_) {}
+          });
+          overlay.appendChild(iframe);
+          document.body.appendChild(overlay);
+          document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && overlay.style.display !== 'none') window.kiwiClose();
+          });
+          window.addEventListener('message', function (e) {
+            if (e.source === iframe.contentWindow && e.data && e.data.type === 'kiwi-close') {
+              window.kiwiClose();
+            }
+          });
+        }
+        var rootEl, previousHostOverflow = null;
+        function pauseHost(){
+          if (window.kiwiHome) window.kiwiHome.setOverlay(true);
+          rootEl = rootEl || document.getElementById('root');
+          if (rootEl) rootEl.style.visibility = 'hidden';
+          if (previousHostOverflow === null) previousHostOverflow = document.documentElement.style.overflow;
+          document.documentElement.style.overflow = 'hidden';
+        }
+        function resumeHost(){
+          if (window.kiwiHome) window.kiwiHome.setOverlay(false);
+          if (previousHostOverflow !== null) {
+            document.documentElement.style.overflow = previousHostOverflow;
+            previousHostOverflow = null;
+          }
+          if (rootEl) { rootEl.style.visibility = ''; rootEl.inert = false; }
+        }
+        function reloadHomepageAfterClose(stepBack){
+          if (document.documentElement.classList.contains('kiwi-games-only')) {
+            // Keep the mounted grid, loaded images, search, and scroll position.
+            if (stepBack) { try { history.back(); } catch (_) {} }
+            return;
+          }
+          window.kiwiResetHomeScroll();
+          if (stepBack) {
+            window.addEventListener('popstate', function () {
+              window.location.reload();
+            }, { once: true });
+            try { history.back(); return; } catch (_) {}
+          }
+          window.location.reload();
+        }
+        window.kiwiOpen = function (url, title) {
+          ensure();
+          rootEl = rootEl || document.getElementById('root');
+          if (rootEl) { rootEl.style.visibility = ''; rootEl.inert = true; }
+          if (window.kiwiPrepareGameOpen) window.kiwiPrepareGameOpen(overlay, iframe, pauseHost);
+          if (window.KIWI_SERVER) {
+            var sep = url.includes('?') ? '&' : '?';
+            url = url + sep + 'ks=' + encodeURIComponent(window.KIWI_SERVER);
+          }
+          // Opening a game makes the homepage pop-under eligible on return.
+          try { localStorage.setItem('kiwi-played-game', '1'); } catch (_) {}
+          iframe.src = url;
+          overlay.style.display = 'block';
+          if (!window.kiwiPrepareGameOpen) pauseHost();
+          try { document.title = 'kіwі'; } catch (_) {}
+          try { if (!(history.state && history.state.kiwiGame)) history.pushState({ kiwiGame: 1 }, ''); } catch (_) {}
+        };
+        window.kiwiClose = function () {
+          if (!overlay) return;
+          if (window.kiwiCancelGameEntry) window.kiwiCancelGameEntry();
+          if (window.kiwiHideHomeLoader) window.kiwiHideHomeLoader();
+          overlay.style.display = 'none';
+          iframe.src = 'about:blank';
+          resumeHost();
+          try { document.title = 'kіwі'; } catch (_) {}
+          reloadHomepageAfterClose(Boolean(history.state && history.state.kiwiGame));
+        };
+        window.addEventListener('popstate', function () {
+          if (overlay && overlay.style.display === 'block' && !(history.state && history.state.kiwiGame)) {
+            window.kiwiClose();
+          }
+        });
+      })();
+    </script>
+    <script src="/adblock-screen-suppressor.js"></script>
+    <script src="/ad-toggle.js?v=20260909-2" defer></script>
+    <script src="/keyword-homoglyphs.js?v=20260903-2" defer></script>
+    <script src="/removed-games.js?v=20261016-1"></script>
+    <script type="module" crossorigin src="/assets/kiwi-catalog.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-xiO5cBH3.css">
+    <link rel="stylesheet" href="/homepage-extras.css?v=20261006-2">
+    <script src="/sellauth-checkout.js"></script>
+    <script src="https://static.sellauth.com/embed/v3.min.js" defer></script>
+    <script src="/starting-page-return.js" defer></script>
+<script src="/bookmark-pill.js?v=20261021-13" defer></script>
+    <!-- Bidvertiser2106770 -->
+    <link rel="stylesheet" href="/homepage-games-only.css?v=2">
+    <script src="/homepage-games-only.js?v=1" defer></script>
+    <link rel="stylesheet" href="/game-entry.css?v=4">
+    <script src="/game-entry.js?v=3" defer></script>
+    <link rel="stylesheet" href="/homepage-polish.css?v=20261208-2">
+    <script src="/homepage-polish.js?v=20261021-1" defer></script>
+    <link rel="stylesheet" href="/homepage-card-shine.css?v=3">
+    <script src="/homepage-card-shine.js?v=3" defer></script>
+    <link rel="stylesheet" href="/homepage-snow.css?v=3">
+    <script src="/homepage-snow.js?v=6" defer></script>
+    <style>
+      /* ── greeting toast ── */
+      #kiwi-greeting-toast {
+        position: fixed;
+        top: 72px;
+        left: 50%;
+        transform: translateX(-50%) translateY(-16px);
+        z-index: 2147483647;
+        background: rgba(8,20,10,0.92);
+        border: 1px solid rgba(48,255,0,0.35);
+        border-radius: 12px;
+        padding: 11px 20px;
+        font-family: Inter, system-ui, sans-serif;
+        font-size: 14px;
+        line-height: 18px;
+        font-weight: 500;
+        color: #d8ffcc;
+        white-space: nowrap;
+        pointer-events: none;
+        opacity: 0;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.6), 0 0 0 1px rgba(48,255,0,0.08);
+        transition: opacity 0.3s ease, transform 0.3s cubic-bezier(.22,.68,0,1.2);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      #kiwi-greeting-toast.show {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+      #kiwi-greeting-toast .gt-emoji { display: flex; align-items: center; flex-shrink: 0; }
+      #kiwi-greeting-toast .gt-emoji img { width: 18px; height: 18px; display: block; }
+    </style>
+    <script src="/homepage-inline-ad.js?v=20261208-4" defer></script>
+    <style id="kiwi-home-inline-ad-critical">.home-inline-ad{box-sizing:border-box;width:728px;height:90px;margin:4px auto 0;position:relative;border:0;background:transparent;border-radius:12px;overflow:hidden}.home-inline-ad iframe{border-radius:12px!important}@media(max-width:767px){.home-inline-ad{display:none!important}}html.kiwi-games-only:not(.kiwi-home-grid-ready) #kiwi-home-inline-ad{visibility:hidden!important}</style>
+    <link rel="preconnect" href="https://bmwguide.org" crossorigin>
+  </head>
+  <body>
+    <div id="kiwi-home-loader" class="kiwi-home-loader" role="status" aria-label="Loading Kiwi">
+      <img src="/images/kiwi-logo.png" alt="" width="140" height="140">
+    </div>
+    <div id="root"></div>
+    <div id="kiwi-home-inline-ad" class="home-inline-ad">
+      <iframe loading="eager" fetchpriority="high" scrolling="no" src="https://bmwguide.org/roblox.html" allow="fullscreen; autoplay; clipboard-read; clipboard-write; gamepad" style="border:0;padding:0;width:1024px;height:768px;display:block;position:absolute;top:0;left:0"></iframe>
+    </div>
+    <div id="kiwi-greeting-toast"><span class="gt-emoji"><img src="/images/duck-wave.webp" alt="waving duck"></span><span class="gt-text"></span></div>
+    <script>
+      /* ── greeting toast ── */
+      (function() {
+        var toast = document.getElementById('kiwi-greeting-toast');
+        if (!toast) return;
+        try { if (localStorage.getItem('kiwi-games-only') === '1') return; } catch (_) {}
+
+        function getPeriod(h) {
+          if (h >= 5 && h < 12)  return { key: 'morning',   text: 'good morning' };
+          if (h >= 12 && h < 18) return { key: 'afternoon', text: 'good afternoon' };
+          return                        { key: 'evening',   text: 'good evening' };
+        }
+        function todayStr() {
+          var d = new Date();
+          return d.getFullYear() + '-' + (d.getMonth()+1) + '-' + d.getDate();
+        }
+
+        var p = getPeriod(new Date().getHours());
+        var storageKey = 'kiwi-greeted-' + todayStr() + '-' + p.key;
+        if (localStorage.getItem(storageKey)) return;
+        localStorage.setItem(storageKey, '1');
+
+        toast.querySelector('.gt-text').textContent = p.text + '!';
+        setTimeout(function() {
+          if (document.documentElement.classList.contains('kiwi-games-only')) return;
+          toast.classList.add('show');
+          setTimeout(function() { toast.classList.remove('show'); }, 3800);
+        }, 600);
+      })();
+    </script>
+
+    <footer style="position:relative;z-index:10;text-align:left;padding:24px 16px 32px;font-family:Inter,sans-serif;font-size:13px;">
+      <a class="kiwi-dmca-link" href="#" onclick="event.preventDefault();window.kiwiOpen('/$/dmca','kiwi');" style="color:#ffffff;text-decoration:none;opacity:0.75;">dmca</a>
+    </footer>
+
+<script>
+window.addEventListener('pageshow', function (e) {
+  var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+  if (e.persisted || (nav && nav.type === 'back_forward')) location.reload();
+});
+</script>
+<style>@media (max-width:767px){.home-bottom-ad,.bottom-ad-container{display:none !important}}</style>
+<script src="/kiwi-antiblock.js" defer></script>
+<script>
+try {
+  // No banner-type ads on phones/tablets (only the Adcash pop-under there).
+  if (localStorage.getItem('kiwi-adfree') !== '1' && !/mobi|iphone|ipad|android/i.test(navigator.userAgent)) {
+    var kiwiTag = document.createElement('script');
+    kiwiTag.src = 'https://5gvci.com/act/files/tag.min.js?z=11763370';
+    kiwiTag.setAttribute('data-cfasync', 'false');
+    kiwiTag.async = true;
+    document.body.appendChild(kiwiTag);
+  }
+} catch (_) {}
+</script>
+</body>
+</html>
